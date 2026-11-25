@@ -18,7 +18,7 @@ export default function Button({
   ...props
 }: ButtonProps) {
   const baseStyles =
-    "inline-flex items-center justify-center font-heading font-medium tracking-wide transition-all duration-200 rounded-md select-none disabled:opacity-50 disabled:pointer-events-none";
+    "inline-flex items-center justify-center font-heading font-medium tracking-wide transition-all duration-200 rounded-md select-none disabled:opacity-50 disabled:pointer-events-none active:scale-[0.97] transform-gpu";
 
   const sizeStyles = {
     sm: "px-3.5 py-1.5 text-xs",
@@ -28,11 +28,11 @@ export default function Button({
 
   const variantStyles = {
     primary:
-      "bg-[#F5B82E] text-[#080B10] hover:bg-[#E5A820] active:scale-[0.98] shadow-sm font-semibold",
+      "bg-[#F5B82E] text-[#080B10] hover:bg-[#E5A820] hover:-translate-y-0.5 shadow-sm hover:shadow-[0_8px_20px_-6px_rgba(245,184,46,0.4)] font-semibold",
     outline:
-      "border border-[#F5B82E]/60 text-[#F5B82E] hover:bg-[#F5B82E]/10 hover:border-[#F5B82E] active:scale-[0.98]",
+      "border border-[#F5B82E]/60 text-[#F5B82E] hover:bg-[#F5B82E]/10 hover:border-[#F5B82E] hover:-translate-y-0.5",
     ghost:
-      "text-[#F5F5F5] hover:text-[#F5B82E] hover:bg-white/5 active:scale-[0.98]",
+      "text-[#F5F5F5] hover:text-[#F5B82E] hover:bg-white/5",
   };
 
   const combinedClasses = `${baseStyles} ${sizeStyles[size]} ${variantStyles[variant]} ${className}`;

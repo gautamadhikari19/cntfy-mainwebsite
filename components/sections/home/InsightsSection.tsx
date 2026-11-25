@@ -1,18 +1,43 @@
 "use client";
 
 import React, { useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import Container from "@/components/ui/Container";
 import SpotlightCard from "@/components/ui/SpotlightCard";
 import MotionReveal from "@/components/ui/MotionReveal";
+import DataWaves from "@/components/visuals/DataWaves";
 import { homeContent } from "@/content/home";
 
 export default function InsightsSection() {
   const { insights } = homeContent;
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const shouldReduceMotion = useReducedMotion();
 
   return (
-    <section className="bg-[#080B10] py-20 sm:py-28 relative">
-      <Container>
+    <section className="bg-[#080B10] py-20 sm:py-28 relative overflow-hidden">
+      {/* Animated Flowing Data Waves Background */}
+      <DataWaves linesCount={5} className="opacity-40" />
+
+      {/* Breathing Ambient Radial Glow */}
+      <motion.div
+        aria-hidden="true"
+        animate={
+          shouldReduceMotion
+            ? {}
+            : {
+                scale: [1, 1.25, 1],
+                opacity: [0.06, 0.16, 0.06],
+              }
+        }
+        transition={{
+          duration: 9,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+        className="pointer-events-none absolute right-10 bottom-20 h-[480px] w-[480px] rounded-full bg-[#F5B82E]/10 blur-[140px]"
+      />
+
+      <Container className="relative z-10">
         {/* Top Editorial Split */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center mb-16 sm:mb-20">
           <MotionReveal direction="up" className="lg:col-span-7">

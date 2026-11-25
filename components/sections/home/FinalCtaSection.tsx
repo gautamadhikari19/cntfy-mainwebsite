@@ -6,6 +6,7 @@ import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
 import MotionReveal from "@/components/ui/MotionReveal";
 import GlobeIndiaArcs from "@/components/visuals/GlobeIndiaArcs";
+import ParticleNetwork from "@/components/visuals/ParticleNetwork";
 import { homeContent } from "@/content/home";
 
 export default function FinalCtaSection() {
@@ -13,10 +14,37 @@ export default function FinalCtaSection() {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <section className="bg-[#080B10] py-20 sm:py-28 relative">
-      <Container>
-        <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0D1118] p-8 sm:p-12 lg:p-16 shadow-2xl transition-all duration-300 hover:border-[#F5B82E]/40">
-          {/* Breathing gold ambient glow */}
+    <section className="bg-[#080B10] py-20 sm:py-28 relative overflow-hidden">
+      {/* Interactive Cursor-Reactive Particle Network in Section Background */}
+      <ParticleNetwork
+        nodeCountDesktop={45}
+        nodeCountMobile={18}
+        interactive={true}
+        className="opacity-40"
+      />
+
+      {/* Breathing Ambient Radial Lighting */}
+      <motion.div
+        aria-hidden="true"
+        animate={
+          shouldReduceMotion
+            ? {}
+            : {
+                scale: [1, 1.25, 1],
+                opacity: [0.08, 0.18, 0.08],
+              }
+        }
+        transition={{
+          duration: 9,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+        className="pointer-events-none absolute -right-20 top-1/2 -translate-y-1/2 h-[500px] w-[500px] rounded-full bg-[#F5B82E]/10 blur-[140px]"
+      />
+
+      <Container className="relative z-10">
+        <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0D1118]/90 p-8 sm:p-12 lg:p-16 shadow-2xl transition-all duration-300 hover:border-[#F5B82E]/40 backdrop-blur-sm">
+          {/* Breathing gold ambient glow inside card */}
           <motion.div
             aria-hidden="true"
             animate={

@@ -1,18 +1,43 @@
 "use client";
 
 import React from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
 import ServiceCard from "@/components/ui/ServiceCard";
 import MotionReveal from "@/components/ui/MotionReveal";
+import CyberGrid from "@/components/visuals/CyberGrid";
 import { homeContent } from "@/content/home";
 
 export default function ServicesOverviewSection() {
   const { servicesOverview } = homeContent;
+  const shouldReduceMotion = useReducedMotion();
 
   return (
-    <section className="bg-[#0D1118] py-20 sm:py-28 relative border-t border-white/5">
-      <Container>
+    <section className="bg-[#0D1118] py-20 sm:py-28 relative overflow-hidden border-t border-white/5">
+      {/* Animated Cyber Grid with moving light pulses */}
+      <CyberGrid gridSize={52} pulseCount={6} className="opacity-60" />
+
+      {/* Ambient Breathing Lighting */}
+      <motion.div
+        aria-hidden="true"
+        animate={
+          shouldReduceMotion
+            ? {}
+            : {
+                scale: [1, 1.2, 1],
+                opacity: [0.06, 0.15, 0.06],
+              }
+        }
+        transition={{
+          duration: 8,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+        className="pointer-events-none absolute right-1/4 top-10 h-[450px] w-[450px] rounded-full bg-[#F5B82E]/10 blur-[140px]"
+      />
+
+      <Container className="relative z-10">
         {/* Section Header */}
         <MotionReveal direction="up" className="flex flex-col md:flex-row md:items-end justify-between mb-12 sm:mb-16 gap-6">
           <div className="max-w-2xl">

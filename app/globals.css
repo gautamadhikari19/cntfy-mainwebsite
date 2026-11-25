@@ -23,6 +23,21 @@
   }
 }
 
+@keyframes equalizerBounce {
+  0% {
+    transform: scaleY(0.4);
+    opacity: 0.3;
+  }
+  50% {
+    transform: scaleY(1.15);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scaleY(0.6);
+    opacity: 0.45;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
