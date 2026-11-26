@@ -26,10 +26,10 @@ export default function Header() {
   return (
     <>
       <header
-        className={`sticky top-0 z-40 w-full transition-all duration-300 ${
+        className={`sticky top-0 z-40 w-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           isScrolled
-            ? "border-b border-white/10 bg-[#080B10]/85 backdrop-blur-md shadow-lg shadow-black/20"
-            : "border-b border-white/5 bg-[#080B10]/50 backdrop-blur-sm"
+            ? "border-b border-white/10 bg-[#080B10]/90 backdrop-blur-md shadow-lg shadow-black/30"
+            : "border-b border-white/5 bg-[#080B10]/40 backdrop-blur-sm"
         }`}
       >
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
