@@ -32,7 +32,7 @@ export default function EmailObfuscator({
   return (
     <a
       href={`mailto:${email}`}
-      className={`transition-colors hover:text-[#F5B82E] ${className}`}
+      className={`rounded-sm transition-colors hover:text-[#F5B82E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B82E] ${className}`}
     >
       {email}
     </a>

@@ -13,9 +13,8 @@ export default function StatCounter({
   suffix = "",
   label,
 }: StatCounterProps) {
-  const [displayValue, setDisplayValue] = useState(0);
+  const [displayValue, setDisplayValue] = useState(value);
   const [hasAnimated, setHasAnimated] = useState(false);
-  const [isFinished, setIsFinished] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -29,32 +28,30 @@ export default function StatCounter({
     if (prefersReducedMotion) {
       setDisplayValue(value);
       setHasAnimated(true);
-      setIsFinished(true);
       return;
     }
 
+    let rafId: number;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && !hasAnimated) {
           setHasAnimated(true);
-          const duration = 1800;
+          const duration = 1400;
           const startTimestamp = performance.now();
 
           const step = (currentTime: number) => {
             const progress = Math.min((currentTime - startTimestamp) / duration, 1);
-            // Ease out cubic
             const easeOutProgress = 1 - Math.pow(1 - progress, 3);
             setDisplayValue(Math.floor(easeOutProgress * value));
 
             if (progress < 1) {
-              requestAnimationFrame(step);
+              rafId = requestAnimationFrame(step);
             } else {
               setDisplayValue(value);
-              setIsFinished(true);
             }
           };
 
-          requestAnimationFrame(step);
+          rafId = requestAnimationFrame(step);
           observer.disconnect();
         }
       },
@@ -65,28 +62,20 @@ export default function StatCounter({
 
     return () => {
       observer.disconnect();
+      if (rafId) cancelAnimationFrame(rafId);
     };
   }, [value, hasAnimated]);
 
   return (
     <div
       ref={containerRef}
-      className="group relative flex flex-col items-center sm:items-start text-center sm:text-left py-4 transition-transform duration-300 hover:scale-105"
+      className="flex flex-col items-center sm:items-start text-center sm:text-left py-2"
     >
-      {/* Subtle sonar glow pulse once counter finishes */}
-      {isFinished && (
-        <span
-          aria-hidden="true"
-          className="absolute -inset-2 rounded-xl bg-[#F5B82E]/10 animate-ping opacity-30 pointer-events-none"
-          style={{ animationDuration: "2s", animationIterationCount: "2" }}
-        />
-      )}
-
-      <div className="font-heading text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#F5B82E] tracking-tight relative z-10 transition-colors group-hover:text-white">
+      <div className="font-heading text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#F5B82E] tracking-tight tabular-nums">
         {displayValue}
         <span>{suffix}</span>
       </div>
-      <div className="mt-2 text-xs sm:text-sm uppercase tracking-wider text-[#9299A5] font-medium max-w-[180px] relative z-10">
+      <div className="mt-2 text-xs sm:text-sm uppercase tracking-wider text-[#9299A5] font-medium max-w-[180px] leading-snug">
         {label}
       </div>
     </div>

@@ -25,10 +25,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.contentify.co.in"),
-  title: {
-    default: "Best Performance Marketing Agency In Delhi | Contentify Private Ltd",
-    template: "%s | Contentify",
-  },
+  title: "Best Performance Marketing Agency In Delhi | Contentify Private Ltd",
   description:
     "Contentify - The best performance marketing agency in Delhi. Our team of experts provides data-driven solutions to drive digital success for top clients in India.",
   verification: {
@@ -126,12 +123,12 @@ export default function RootLayout({
       <body className="bg-[#080B10] text-[#F5F5F5] font-body selection:bg-[#F5B82E]/30 selection:text-white">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-[#F5B82E] focus:px-4 focus:py-2 focus:text-black focus:font-semibold focus:shadow-lg"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[70] focus:rounded-md focus:bg-[#F5B82E] focus:px-4 focus:py-2 focus:text-black focus:font-semibold focus:shadow-lg"
         >
           Skip to content
         </a>
         <Header />
-        <main id="main">{children}</main>
+        <main id="main" className="relative z-0">{children}</main>
         <Footer />
       </body>
     </html>

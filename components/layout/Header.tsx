@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -12,6 +12,7 @@ import MobileNav from "@/components/layout/MobileNav";
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -19,6 +20,7 @@ export default function Header() {
       setIsScrolled(window.scrollY > 20);
     };
 
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -26,17 +28,17 @@ export default function Header() {
   return (
     <>
       <header
-        className={`sticky top-0 z-40 w-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`sticky top-0 z-50 isolate [transform:translateZ(0)] w-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           isScrolled
-            ? "border-b border-white/10 bg-[#080B10]/90 backdrop-blur-md shadow-lg shadow-black/30"
-            : "border-b border-white/5 bg-[#080B10]/40 backdrop-blur-sm"
+            ? "border-b border-white/10 bg-[#080B10]/90 backdrop-blur-md shadow-md shadow-black/25"
+            : "border-b border-white/5 bg-[#080B10]/60 backdrop-blur-sm"
         }`}
       >
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Logo */}
           <Link
             href="/"
-            className="flex items-center gap-3 transition-opacity hover:opacity-90"
+            className="flex items-center gap-3 rounded-md transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B82E]"
             aria-label="Contentify Homepage"
           >
             <div className="relative h-10 w-36 sm:h-11 sm:w-40">
@@ -62,7 +64,8 @@ export default function Header() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative px-3.5 py-2 font-heading text-sm font-medium tracking-wide transition-colors ${
+                  aria-current={isActive ? "page" : undefined}
+                  className={`relative rounded-md px-3.5 py-2 font-heading text-sm font-medium tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B82E] ${
                     isActive
                       ? "text-[#F5B82E]"
                       : "text-[#9299A5] hover:text-[#F5F5F5]"
@@ -70,7 +73,10 @@ export default function Header() {
                 >
                   {item.label}
                   {isActive && (
-                    <span className="absolute bottom-0 left-3.5 right-3.5 h-[2px] rounded-full bg-[#F5B82E]" />
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-0 left-3.5 right-3.5 h-[2px] rounded-full bg-[#F5B82E]"
+                    />
                   )}
                 </Link>
               );
@@ -87,21 +93,24 @@ export default function Header() {
           {/* Mobile Hamburger Button */}
           <div className="flex md:hidden">
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="rounded-lg p-2 text-[#9299A5] hover:text-[#F5F5F5] hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-[#F5B82E]"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation-drawer"
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-[#9299A5] hover:text-[#F5F5F5] hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B82E]"
             >
-              <Menu className="h-6 w-6" />
+              <Menu className="h-6 w-6" aria-hidden="true" />
             </button>
           </div>
         </div>
       </header>
 
-      {/* Accessible Mobile Nav Drawer */}
       <MobileNav
         isOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
+        returnFocusRef={menuButtonRef}
       />
     </>
   );

@@ -8,7 +8,6 @@ interface ParticleNetworkProps {
   nodeCountMobile?: number;
   maxDistance?: number;
   particleColor?: string;
-  lineColor?: string;
   interactive?: boolean;
 }
 
@@ -24,10 +23,10 @@ interface Particle {
 
 export default function ParticleNetwork({
   className = "",
-  nodeCountDesktop = 85,
-  nodeCountMobile = 32,
+  nodeCountDesktop = 64,
+  nodeCountMobile = 24,
   maxDistance = 130,
-  particleColor = "rgba(245, 184, 46, 0.7)",
+  particleColor = "rgba(245, 184, 46, 0.65)",
   interactive = true,
 }: ParticleNetworkProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -35,93 +34,56 @@ export default function ParticleNetwork({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let animationFrameId: number;
+    let animationFrameId = 0;
     let isVisible = true;
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
+    let isRunning = false;
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let prefersReducedMotion = mediaQuery.matches;
 
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const isMobile = window.innerWidth < 768;
     const count = isMobile ? nodeCountMobile : nodeCountDesktop;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    let width = (canvas.width = canvas.parentElement?.clientWidth || window.innerWidth);
-    let height = (canvas.height = canvas.parentElement?.clientHeight || 600);
+    let width = canvas.parentElement?.clientWidth || window.innerWidth;
+    let height = canvas.parentElement?.clientHeight || 600;
 
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-    ctx.scale(dpr, dpr);
+    const resizeCanvas = () => {
+      if (!canvas.parentElement) return;
+      width = canvas.parentElement.clientWidth || width;
+      height = canvas.parentElement.clientHeight || height;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resizeCanvas();
 
-    // Mouse tracking state
     const mouse = {
       x: -1000,
       y: -1000,
-      radius: 160,
+      radius: 150,
       isActive: false,
     };
 
-    const particles: Particle[] = [];
-    for (let i = 0; i < count; i++) {
-      const vx = (Math.random() - 0.5) * 0.45;
-      const vy = (Math.random() - 0.5) * 0.45;
-      particles.push({
+    const particles: Particle[] = Array.from({ length: count }, () => {
+      const vx = (Math.random() - 0.5) * 0.4;
+      const vy = (Math.random() - 0.5) * 0.4;
+      return {
         x: Math.random() * width,
         y: Math.random() * height,
         vx,
         vy,
         baseVx: vx,
         baseVy: vy,
-        radius: Math.random() * 1.5 + 1.2,
-      });
-    }
-
-    const handleResize = () => {
-      if (!canvas || !canvas.parentElement) return;
-      width = canvas.parentElement.clientWidth;
-      height = canvas.parentElement.clientHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      ctx.scale(dpr, dpr);
-    };
-
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!interactive || !canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      mouse.x = e.clientX - rect.left;
-      mouse.y = e.clientY - rect.top;
-      mouse.isActive = true;
-    };
-
-    const handleMouseLeave = () => {
-      mouse.isActive = false;
-      mouse.x = -1000;
-      mouse.y = -1000;
-    };
-
-    window.addEventListener("resize", handleResize);
-    if (interactive) {
-      window.addEventListener("mousemove", handleMouseMove, { passive: true });
-      document.body.addEventListener("mouseleave", handleMouseLeave);
-    }
-
-    const observer = new IntersectionObserver(([entry]) => {
-      isVisible = entry.isIntersecting;
+        radius: Math.random() * 1.4 + 1.1,
+      };
     });
-    observer.observe(canvas);
 
-    const handleVisibilityChange = () => {
-      isVisible = !document.hidden;
-    };
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-
-    const render = () => {
+    const drawFrame = () => {
       ctx.clearRect(0, 0, width, height);
 
-      // Draw particle-to-particle connections
       for (let i = 0; i < particles.length; i++) {
         for (let j = i + 1; j < particles.length; j++) {
           const dx = particles[i].x - particles[j].x;
@@ -129,9 +91,9 @@ export default function ParticleNetwork({
           const dist = Math.sqrt(dx * dx + dy * dy);
 
           if (dist < maxDistance) {
-            const alpha = (1 - dist / maxDistance) * 0.28;
+            const alpha = (1 - dist / maxDistance) * 0.24;
             ctx.strokeStyle = `rgba(245, 184, 46, ${alpha})`;
-            ctx.lineWidth = 0.85;
+            ctx.lineWidth = 0.8;
             ctx.beginPath();
             ctx.moveTo(particles[i].x, particles[i].y);
             ctx.lineTo(particles[j].x, particles[j].y);
@@ -140,7 +102,6 @@ export default function ParticleNetwork({
         }
       }
 
-      // Draw connections from cursor to nearby particles
       if (mouse.isActive && !prefersReducedMotion) {
         for (const p of particles) {
           const dx = mouse.x - p.x;
@@ -148,7 +109,7 @@ export default function ParticleNetwork({
           const dist = Math.sqrt(dx * dx + dy * dy);
 
           if (dist < mouse.radius) {
-            const alpha = (1 - dist / mouse.radius) * 0.45;
+            const alpha = (1 - dist / mouse.radius) * 0.4;
             ctx.strokeStyle = `rgba(245, 184, 46, ${alpha})`;
             ctx.lineWidth = 1;
             ctx.beginPath();
@@ -159,7 +120,6 @@ export default function ParticleNetwork({
         }
       }
 
-      // Draw particles & update position with cursor dynamics
       for (const p of particles) {
         ctx.fillStyle = particleColor;
         ctx.beginPath();
@@ -167,25 +127,20 @@ export default function ParticleNetwork({
         ctx.fill();
 
         if (!prefersReducedMotion) {
-          // Cursor interaction: soft gravitational push/pull
           if (mouse.isActive) {
             const dx = mouse.x - p.x;
             const dy = mouse.y - p.y;
             const dist = Math.sqrt(dx * dx + dy * dy);
-
             if (dist < mouse.radius && dist > 1) {
               const force = (mouse.radius - dist) / mouse.radius;
               const angle = Math.atan2(dy, dx);
-              // Gently push away from cursor to create ripples
-              p.vx -= Math.cos(angle) * force * 0.45;
-              p.vy -= Math.sin(angle) * force * 0.45;
+              p.vx -= Math.cos(angle) * force * 0.4;
+              p.vy -= Math.sin(angle) * force * 0.4;
             }
           }
 
-          // Return softly towards base velocity
           p.vx += (p.baseVx - p.vx) * 0.05;
           p.vy += (p.baseVy - p.vy) * 0.05;
-
           p.x += p.vx;
           p.y += p.vy;
 
@@ -195,23 +150,101 @@ export default function ParticleNetwork({
           else if (p.y > height) p.y = 0;
         }
       }
+    };
 
-      if (!prefersReducedMotion && isVisible) {
-        animationFrameId = requestAnimationFrame(render);
+    const tick = () => {
+      if (!isVisible || document.hidden || prefersReducedMotion) {
+        isRunning = false;
+        return;
+      }
+      drawFrame();
+      animationFrameId = requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (prefersReducedMotion) {
+        drawFrame();
+        return;
+      }
+      if (!isRunning && isVisible && !document.hidden) {
+        isRunning = true;
+        animationFrameId = requestAnimationFrame(tick);
       }
     };
 
-    render();
+    const stopLoop = () => {
+      isRunning = false;
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = 0;
+      }
+    };
+
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!interactive) return;
+      const rect = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - rect.left;
+      mouse.y = e.clientY - rect.top;
+      mouse.isActive = mouse.x >= 0 && mouse.x <= width && mouse.y >= 0 && mouse.y <= height;
+    };
+
+    const handleMouseLeave = () => {
+      mouse.isActive = false;
+      mouse.x = -1000;
+      mouse.y = -1000;
+    };
+
+    const resizeObserver = new ResizeObserver(() => {
+      resizeCanvas();
+      if (prefersReducedMotion) drawFrame();
+    });
+    if (canvas.parentElement) resizeObserver.observe(canvas.parentElement);
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) startLoop();
+        else stopLoop();
+      },
+      { threshold: 0.02 }
+    );
+    observer.observe(canvas);
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+
+    const handleMotionChange = (e: MediaQueryListEvent) => {
+      prefersReducedMotion = e.matches;
+      if (prefersReducedMotion) {
+        stopLoop();
+        drawFrame();
+      } else {
+        startLoop();
+      }
+    };
+
+    if (interactive) {
+      window.addEventListener("mousemove", handleMouseMove, { passive: true });
+      document.body.addEventListener("mouseleave", handleMouseLeave);
+    }
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    mediaQuery.addEventListener("change", handleMotionChange);
+
+    drawFrame();
+    startLoop();
 
     return () => {
-      window.removeEventListener("resize", handleResize);
+      stopLoop();
+      resizeObserver.disconnect();
+      observer.disconnect();
       if (interactive) {
         window.removeEventListener("mousemove", handleMouseMove);
         document.body.removeEventListener("mouseleave", handleMouseLeave);
       }
       document.removeEventListener("visibilitychange", handleVisibilityChange);
-      observer.disconnect();
-      cancelAnimationFrame(animationFrameId);
+      mediaQuery.removeEventListener("change", handleMotionChange);
     };
   }, [nodeCountDesktop, nodeCountMobile, maxDistance, particleColor, interactive]);
 

@@ -38,19 +38,25 @@ export default function GlobeIndiaArcs({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let animationFrameId: number;
+    let animationFrameId = 0;
     let isVisible = true;
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
+    let isRunning = false;
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let prefersReducedMotion = mediaQuery.matches;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let width = (canvas.width = canvas.parentElement?.clientWidth || 400);
-    let height = (canvas.height = canvas.parentElement?.clientHeight || 400);
+    let width = canvas.parentElement?.clientWidth || 400;
+    let height = canvas.parentElement?.clientHeight || 400;
 
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-    ctx.scale(dpr, dpr);
+    const resizeCanvas = () => {
+      if (!canvas.parentElement) return;
+      width = canvas.parentElement.clientWidth || width;
+      height = canvas.parentElement.clientHeight || height;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resizeCanvas();
 
     const globeRadius = Math.min(width, height) * 0.38;
 
@@ -178,18 +184,8 @@ export default function GlobeIndiaArcs({
 
     // Start with globe oriented showing India prominently (lon: 77° E, lat: 28° N)
     let angleY = -1.25;
-    let angleX = 0.35;
+    const angleX = 0.35;
     let pulseTime = 0;
-
-    const observer = new IntersectionObserver(([entry]) => {
-      isVisible = entry.isIntersecting;
-    });
-    observer.observe(canvas);
-
-    const handleVisibilityChange = () => {
-      isVisible = !document.hidden;
-    };
-    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     const rotatePoint = (
       p: Point3D,
@@ -424,18 +420,79 @@ export default function GlobeIndiaArcs({
         ctx.fillStyle = "#F5B82E";
         ctx.fillText(labelText, tagX + 6, tagY + 10);
       }
+    };
 
-      if (!prefersReducedMotion && isVisible) {
-        animationFrameId = requestAnimationFrame(render);
+    const tick = () => {
+      if (!isVisible || document.hidden || prefersReducedMotion) {
+        isRunning = false;
+        return;
+      }
+      render();
+      animationFrameId = requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (prefersReducedMotion) {
+        render();
+        return;
+      }
+      if (!isRunning && isVisible && !document.hidden) {
+        isRunning = true;
+        animationFrameId = requestAnimationFrame(tick);
       }
     };
 
+    const stopLoop = () => {
+      isRunning = false;
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = 0;
+      }
+    };
+
+    const resizeObserver = new ResizeObserver(() => {
+      resizeCanvas();
+      if (prefersReducedMotion) render();
+    });
+    if (canvas.parentElement) resizeObserver.observe(canvas.parentElement);
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) startLoop();
+        else stopLoop();
+      },
+      { threshold: 0.02 }
+    );
+    observer.observe(canvas);
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+
+    const handleMotionChange = (e: MediaQueryListEvent) => {
+      prefersReducedMotion = e.matches;
+      if (prefersReducedMotion) {
+        stopLoop();
+        render();
+      } else {
+        startLoop();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    mediaQuery.addEventListener("change", handleMotionChange);
+
     render();
+    startLoop();
 
     return () => {
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      stopLoop();
+      resizeObserver.disconnect();
       observer.disconnect();
-      cancelAnimationFrame(animationFrameId);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      mediaQuery.removeEventListener("change", handleMotionChange);
     };
   }, [rotationSpeed]);
 

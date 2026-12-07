@@ -19,72 +19,51 @@ interface Pulse {
 
 export default function CyberGrid({
   className = "",
-  gridSize = 48,
-  pulseCount = 6,
+  gridSize = 52,
+  pulseCount = 5,
 }: CyberGridProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let animationFrameId: number;
+    let animationFrameId = 0;
     let isVisible = true;
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
+    let isRunning = false;
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let prefersReducedMotion = mediaQuery.matches;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let width = (canvas.width = canvas.parentElement?.clientWidth || 800);
-    let height = (canvas.height = canvas.parentElement?.clientHeight || 400);
+    let width = canvas.parentElement?.clientWidth || 800;
+    let height = canvas.parentElement?.clientHeight || 400;
 
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-    ctx.scale(dpr, dpr);
-
-    const pulses: Pulse[] = [];
-    for (let i = 0; i < pulseCount; i++) {
-      pulses.push({
-        x: Math.floor((Math.random() * width) / gridSize) * gridSize,
-        y: Math.floor((Math.random() * height) / gridSize) * gridSize,
-        dir: Math.random() > 0.5 ? "x" : "y",
-        speed: (Math.random() * 0.8 + 0.6) * (Math.random() > 0.5 ? 1 : -1),
-        length: Math.random() * 40 + 30,
-        color: "rgba(245, 184, 46, 0.6)",
-      });
-    }
-
-    const handleResize = () => {
-      if (!canvas || !canvas.parentElement) return;
-      width = canvas.parentElement.clientWidth;
-      height = canvas.parentElement.clientHeight;
+    const resizeCanvas = () => {
+      if (!canvas.parentElement) return;
+      width = canvas.parentElement.clientWidth || width;
+      height = canvas.parentElement.clientHeight || height;
       canvas.width = width * dpr;
       canvas.height = height * dpr;
-      ctx.scale(dpr, dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
+    resizeCanvas();
 
-    window.addEventListener("resize", handleResize);
+    const pulses: Pulse[] = Array.from({ length: pulseCount }, () => ({
+      x: Math.floor((Math.random() * width) / gridSize) * gridSize,
+      y: Math.floor((Math.random() * height) / gridSize) * gridSize,
+      dir: Math.random() > 0.5 ? "x" : "y",
+      speed: (Math.random() * 0.7 + 0.5) * (Math.random() > 0.5 ? 1 : -1),
+      length: Math.random() * 40 + 28,
+      color: "rgba(245, 184, 46, 0.55)",
+    }));
 
-    const observer = new IntersectionObserver(([entry]) => {
-      isVisible = entry.isIntersecting;
-    });
-    observer.observe(canvas);
-
-    const handleVisibilityChange = () => {
-      isVisible = !document.hidden;
-    };
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-
-    const render = () => {
+    const drawFrame = () => {
       ctx.clearRect(0, 0, width, height);
 
-      // 1. Draw Subtle Grid Lines
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.035)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.03)";
       ctx.lineWidth = 0.75;
-
       ctx.beginPath();
       for (let x = 0; x <= width; x += gridSize) {
         ctx.moveTo(x, 0);
@@ -96,17 +75,15 @@ export default function CyberGrid({
       }
       ctx.stroke();
 
-      // 2. Draw Subtle Dots at Intersections
-      ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
       for (let x = 0; x <= width; x += gridSize) {
         for (let y = 0; y <= height; y += gridSize) {
           ctx.beginPath();
-          ctx.arc(x, y, 1, 0, Math.PI * 2);
+          ctx.arc(x, y, 0.9, 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
-      // 3. Draw and Update Moving Light Pulses on Grid
       if (!prefersReducedMotion) {
         for (const p of pulses) {
           const grad =
@@ -118,7 +95,7 @@ export default function CyberGrid({
           grad.addColorStop(1, p.color);
 
           ctx.strokeStyle = grad;
-          ctx.lineWidth = 1.5;
+          ctx.lineWidth = 1.4;
           ctx.beginPath();
 
           if (p.dir === "x") {
@@ -137,19 +114,79 @@ export default function CyberGrid({
           ctx.stroke();
         }
       }
+    };
 
-      if (!prefersReducedMotion && isVisible) {
-        animationFrameId = requestAnimationFrame(render);
+    const tick = () => {
+      if (!isVisible || document.hidden || prefersReducedMotion) {
+        isRunning = false;
+        return;
+      }
+      drawFrame();
+      animationFrameId = requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (prefersReducedMotion) {
+        drawFrame();
+        return;
+      }
+      if (!isRunning && isVisible && !document.hidden) {
+        isRunning = true;
+        animationFrameId = requestAnimationFrame(tick);
       }
     };
 
-    render();
+    const stopLoop = () => {
+      isRunning = false;
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = 0;
+      }
+    };
+
+    const resizeObserver = new ResizeObserver(() => {
+      resizeCanvas();
+      if (prefersReducedMotion) drawFrame();
+    });
+    if (canvas.parentElement) resizeObserver.observe(canvas.parentElement);
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) startLoop();
+        else stopLoop();
+      },
+      { threshold: 0.02 }
+    );
+    observer.observe(canvas);
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+
+    const handleMotionChange = (e: MediaQueryListEvent) => {
+      prefersReducedMotion = e.matches;
+      if (prefersReducedMotion) {
+        stopLoop();
+        drawFrame();
+      } else {
+        startLoop();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    mediaQuery.addEventListener("change", handleMotionChange);
+
+    drawFrame();
+    startLoop();
 
     return () => {
-      window.removeEventListener("resize", handleResize);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      stopLoop();
+      resizeObserver.disconnect();
       observer.disconnect();
-      cancelAnimationFrame(animationFrameId);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      mediaQuery.removeEventListener("change", handleMotionChange);
     };
   }, [gridSize, pulseCount]);
 

@@ -9,12 +9,16 @@ import NewsletterSection from "@/components/layout/NewsletterSection";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-white/10 bg-[#080B10] text-[#9299A5] transition-colors">
+    <footer className="border-t border-white/10 bg-[#080B10] text-[#9299A5]">
       <Container className="py-12 sm:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-8 mb-12">
           {/* Col 1: Logo & Company Info */}
           <div className="flex flex-col gap-4">
-            <Link href="/" className="inline-block" aria-label="Contentify Homepage">
+            <Link
+              href="/"
+              className="inline-block w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B82E]"
+              aria-label="Contentify Homepage"
+            >
               <div className="relative h-10 w-36">
                 <Image
                   src="/images/logo.png"
@@ -42,7 +46,7 @@ export default function Footer() {
           </div>
 
           {/* Col 2: Quick Navigation Links */}
-          <div>
+          <nav aria-label="Footer Quick Links">
             <h3 className="font-heading text-sm font-semibold uppercase tracking-wider text-[#F5F5F5] mb-4">
               Quick Links
             </h3>
@@ -51,14 +55,14 @@ export default function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="transition-colors hover:text-[#F5B82E]"
+                    className="inline-block rounded-sm py-0.5 transition-colors hover:text-[#F5B82E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B82E]"
                   >
                     {link.label}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
           {/* Col 3: Newsletter */}
           <div className="lg:col-span-1">
@@ -76,28 +80,27 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Contentify LinkedIn"
-                className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#111720] text-[#9299A5] transition-colors hover:border-[#F5B82E] hover:text-[#F5B82E]"
+                className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 bg-[#111720] text-[#9299A5] transition-colors hover:border-[#F5B82E]/60 hover:text-[#F5B82E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B82E]"
               >
-                <Linkedin className="h-5 w-5" />
+                <Linkedin className="h-5 w-5" aria-hidden="true" />
               </a>
-              {/* TODO(content): Points to Wix Facebook page from original site */}
               <a
                 href={siteConfig.socialLinks.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Contentify Facebook"
-                className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#111720] text-[#9299A5] transition-colors hover:border-[#F5B82E] hover:text-[#F5B82E]"
+                className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 bg-[#111720] text-[#9299A5] transition-colors hover:border-[#F5B82E]/60 hover:text-[#F5B82E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B82E]"
               >
-                <Facebook className="h-5 w-5" />
+                <Facebook className="h-5 w-5" aria-hidden="true" />
               </a>
               <a
                 href={siteConfig.socialLinks.youtube}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Contentify YouTube"
-                className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#111720] text-[#9299A5] transition-colors hover:border-[#F5B82E] hover:text-[#F5B82E]"
+                className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 bg-[#111720] text-[#9299A5] transition-colors hover:border-[#F5B82E]/60 hover:text-[#F5B82E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B82E]"
               >
-                <Youtube className="h-5 w-5" />
+                <Youtube className="h-5 w-5" aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -105,14 +108,11 @@ export default function Footer() {
 
         {/* Bottom Bar: Copyright & Privacy */}
         <div className="flex flex-col sm:flex-row items-center justify-between border-t border-white/10 pt-8 text-xs text-[#9299A5] gap-4">
-          <p>
-            {/* TODO(content): Kept verbatim © 2024 Contentify Technology Pvt Ltd */}
-            © 2024 Contentify Technology Pvt Ltd
-          </p>
+          <p>© 2024 Contentify Technology Pvt Ltd</p>
           <div className="flex items-center gap-6">
             <Link
               href="/privacy-policy"
-              className="transition-colors hover:text-[#F5B82E]"
+              className="rounded-sm py-1 transition-colors hover:text-[#F5B82E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B82E]"
             >
               Privacy Policy
             </Link>

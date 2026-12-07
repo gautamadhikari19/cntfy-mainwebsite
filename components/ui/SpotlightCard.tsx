@@ -6,14 +6,12 @@ interface SpotlightCardProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
   className?: string;
   spotlightColor?: string;
-  enableBorderBeam?: boolean;
 }
 
 export default function SpotlightCard({
   children,
   className = "",
-  spotlightColor = "rgba(245, 184, 46, 0.12)",
-  enableBorderBeam = false,
+  spotlightColor = "rgba(245, 184, 46, 0.08)",
   ...props
 }: SpotlightCardProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
@@ -39,48 +37,30 @@ export default function SpotlightCard({
       ref={cardRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={`group relative overflow-hidden rounded-xl border border-white/10 bg-[#111720] transition-all duration-300 hover:border-[#F5B82E]/40 hover:-translate-y-1 hover:shadow-[0_16px_32px_-12px_rgba(245,184,46,0.18)] ${className}`}
+      className={`group relative overflow-hidden rounded-xl border border-white/10 bg-[#111720] transition-colors duration-300 hover:border-[#F5B82E]/35 ${className}`}
       {...props}
     >
-      {/* Optional Traveling Border Beam */}
-      {enableBorderBeam && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-[1px] rounded-xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-          style={{
-            background:
-              "conic-gradient(from 0deg at 50% 50%, transparent 0deg, transparent 320deg, #F5B82E 360deg)",
-            animation: "spin 4s linear infinite",
-            mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-            maskComposite: "exclude",
-            WebkitMaskComposite: "xor",
-            padding: "1px",
-          }}
-        />
-      )}
-
-      {/* Radial Spotlight Overlay following mouse */}
+      {/* Subtle radial spotlight following pointer */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-px rounded-xl transition-opacity duration-300"
+        className="pointer-events-none absolute -inset-px rounded-xl transition-opacity duration-300 motion-reduce:hidden"
         style={{
           opacity,
-          background: `radial-gradient(450px circle at ${position.x}px ${position.y}px, ${spotlightColor}, transparent 70%)`,
+          background: `radial-gradient(380px circle at ${position.x}px ${position.y}px, ${spotlightColor}, transparent 70%)`,
         }}
       />
 
-      {/* Surface illumination border glow */}
+      {/* Crisp hairline illumination */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-px rounded-xl border border-[#F5B82E]/40 transition-opacity duration-300"
+        className="pointer-events-none absolute -inset-px rounded-xl border border-[#F5B82E]/40 transition-opacity duration-300 motion-reduce:hidden"
         style={{
-          opacity: opacity * 0.7,
-          maskImage: `radial-gradient(280px circle at ${position.x}px ${position.y}px, black, transparent)`,
-          WebkitMaskImage: `radial-gradient(280px circle at ${position.x}px ${position.y}px, black, transparent)`,
+          opacity: opacity * 0.65,
+          maskImage: `radial-gradient(240px circle at ${position.x}px ${position.y}px, black, transparent)`,
+          WebkitMaskImage: `radial-gradient(240px circle at ${position.x}px ${position.y}px, black, transparent)`,
         }}
       />
 
-      {/* Card Content */}
       <div className="relative z-10 h-full">{children}</div>
     </div>
   );

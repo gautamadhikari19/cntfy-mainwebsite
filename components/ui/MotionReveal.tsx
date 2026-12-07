@@ -17,8 +17,8 @@ export default function MotionReveal({
   className = "",
   delay = 0,
   direction = "up",
-  distance = 28,
-  duration = 0.7,
+  distance = 20,
+  duration = 0.6,
 }: MotionRevealProps) {
   const shouldReduceMotion = useReducedMotion();
 
@@ -48,11 +48,11 @@ export default function MotionReveal({
     <motion.div
       initial={{ opacity: 0, ...initialOffset }}
       whileInView={{ opacity: 1, x: 0, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
+      viewport={{ once: true, amount: 0.08 }}
       transition={{
         duration,
         delay,
-        ease: [0.16, 1, 0.3, 1], // Custom cubic bezier for a sleek, snappy feel
+        ease: [0.16, 1, 0.3, 1],
       }}
       className={className}
     >
