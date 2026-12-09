@@ -79,6 +79,7 @@ export default function MobileNav({
           role="dialog"
           aria-modal="true"
           aria-label="Mobile Navigation"
+          data-lenis-prevent
           initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Inter } from "next/font/google";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import SmoothScroll from "@/components/layout/SmoothScroll";
 import { siteConfig } from "@/content/site";
 import "./globals.css";
 
@@ -121,6 +122,7 @@ export default function RootLayout({
         />
       </head>
       <body className="bg-[#080B10] text-[#F5F5F5] font-body selection:bg-[#F5B82E]/30 selection:text-white">
+        <SmoothScroll />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[70] focus:rounded-md focus:bg-[#F5B82E] focus:px-4 focus:py-2 focus:text-black focus:font-semibold focus:shadow-lg"
